@@ -10,7 +10,7 @@ service:
 ingress:
   enabled: true
   className: traefik # K3s 默认使用 Traefik
-  host: markword.simpla.dev # <-- 替换为你希望访问的域名
+  host: markword.10000h.de # <-- 替换为你希望访问的域名
   # 或者使用 Node IP 直接访问
   # path: /
   # pathType: Prefix
