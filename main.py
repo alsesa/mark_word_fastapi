@@ -2,7 +2,6 @@
 import os
 from tempfile import NamedTemporaryFile
 
-import thulac
 from fastapi import FastAPI, Form, UploadFile, File, Request
 from fastapi.responses import FileResponse
 from fastapi.responses import HTMLResponse
@@ -11,13 +10,12 @@ from pydantic import BaseModel
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
+from textproc import process_text
+
 
 class ExportRequest(BaseModel):
     format: str  # 导出格式（html、pdf、rtf）
     content: str  # 要导出的内容
-
-# 初始化 THULAC 分词工具
-thu = thulac.thulac()
 
 # 初始化 FastAPI 应用和模板
 app = FastAPI()
@@ -61,22 +59,6 @@ async def process(request: Request, file: UploadFile = File(None), text: str = F
     processed_text = process_text(text_content)
 
     return templates.TemplateResponse("result.html", {"request": request, "content": processed_text})
-
-
-def process_text(text: str) -> str:
-    """处理文本并为每种词性添加 CSS 类，同时保留段落换行"""
-    words = thu.cut(text)
-    colored_text = ""
-
-    for word, tag in words:
-        if tag:  # 确保 tag 不为空
-            colored_text += f"<span class='word {tag[0]}'>{word}</span>"
-        else:
-            colored_text += word  # 没有词性时直接添加词语
-
-    # 替换换行符为 <br>
-    return colored_text.replace("\n", "<br>")
-
 
 
 @app.post("/export")
