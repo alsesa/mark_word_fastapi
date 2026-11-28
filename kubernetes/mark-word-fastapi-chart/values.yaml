@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: docker.io/lostecho6174/mark_word_fastapi # <-- 替换为你的容器注册表路径和镜像名称
   pullPolicy: IfNotPresent
-  tag: "a4f4a8a1a47ae9544b6f7fc818ba47ad9e583bb6" # <-- TeamCity 将会更新这个标签
+  tag: "a4f4a8a1a47ae9544b6f7fc818ba47ad9e583bb6" # <-- 由 scripts/bump-image-tag.sh 更新（CI 不再回写）
 service:
   type: ClusterIP # 或 LoadBalancer，根据你的需求
   port: 8000
