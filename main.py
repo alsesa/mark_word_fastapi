@@ -47,7 +47,7 @@ async def process(request: Request, file: UploadFile = File(None), text: str = F
         )
 
     # 处理文本，返回标注结果
-    processed_text = process_text(text)
+    processed_text = process_text(text_content)
 
     return templates.TemplateResponse("result.html", {"request": request, "content": processed_text})
 
