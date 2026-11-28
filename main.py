@@ -27,6 +27,11 @@ async def home(request: Request):
     return templates.TemplateResponse("index.html", {"request": request})
 
 
+@app.get("/healthz", include_in_schema=False)
+async def healthz():
+    return {"status": "ok"}
+
+
 @app.post("/process", response_class=HTMLResponse)
 async def process(request: Request, file: UploadFile = File(None), text: str = Form(None)):
     """
