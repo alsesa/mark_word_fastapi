@@ -42,3 +42,24 @@ def test_paste_text_unchanged(monkeypatch):
     assert response.status_code == 200
     assert seen["arg"] == "粘贴的文本"
     assert "MARKER" in response.text
+
+
+def test_empty_file_returns_400():
+    response = client.post("/process", files={"file": ("t.txt", b"", "text/plain")})
+
+    assert response.status_code == 400
+    assert "文件为空" in response.text
+
+
+def test_non_utf8_file_returns_400():
+    response = client.post("/process", files={"file": ("t.txt", b"\xff\xfe\x00\x41", "text/plain")})
+
+    assert response.status_code == 400
+    assert "文件不是有效的 UTF-8 编码" in response.text
+
+
+def test_no_file_no_text_returns_400():
+    response = client.post("/process")
+
+    assert response.status_code == 400
+    assert "未提供文件或文本" in response.text

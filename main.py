@@ -34,16 +34,27 @@ async def process(request: Request, file: UploadFile = File(None), text: str = F
     """
         统一处理上传文件和粘贴文本，返回标注结果页面
         """
-    if file:
+    if file is not None:
         # 读取上传文件内容
         content = await file.read()
-        text_content = content.decode("utf-8")
+        if not content:
+            # 空文件：零字节，先于解码判断
+            return templates.TemplateResponse(
+                "error.html", {"request": request, "message": "文件为空"}, status_code=400
+            )
+        try:
+            # 严格 UTF-8 解码，不得静默丢弃坏字节
+            text_content = content.decode("utf-8")
+        except UnicodeDecodeError:
+            return templates.TemplateResponse(
+                "error.html", {"request": request, "message": "文件不是有效的 UTF-8 编码"}, status_code=400
+            )
     elif text:
         # 读取粘贴文本内容
         text_content = text
     else:
         return templates.TemplateResponse(
-            "error.html", {"request": request, "message": "未提供文件或文本"}
+            "error.html", {"request": request, "message": "未提供文件或文本"}, status_code=400
         )
 
     # 处理文本，返回标注结果
