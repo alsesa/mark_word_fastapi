@@ -1,6 +1,6 @@
-# .github/workflows/ci-cd.yml
+# .github/workflows/docker-ci.yml
 
-name: CI - Build and Push Docker Image & Update Helm Chart
+name: CI - Build and Push Docker Image
 
 # 当有代码推送到 main 分支时触发此工作流
 on:
@@ -45,38 +45,3 @@ jobs:
           file: ./Dockerfile # Dockerfile 的路径 (如果不是默认名)
           push: true # 确认要推送
           tags: ${{ secrets.DOCKER_REGISTRY_URL }}/mark_word_fastapi:${{ github.sha }}, ${{ secrets.DOCKER_REGISTRY_URL }}/mark_word_fastapi:latest
-
-      # 步骤 5: 更新 Helm values.yaml 文件
-      - name: Update Helm values file
-        # 这个复合步骤包含了安装yq、修改文件、配置git和提交推送的所有操作
-        run: |
-          # 定义新镜像的标签为当前 commit SHA
-          IMAGE_TAG=${{ github.sha }}
-
-          echo "New image tag is: $IMAGE_TAG"
-
-          # 1. 安装 yq 工具 (使用社区提供的 Action 会更简洁，但这里为了和您的脚本保持一致，采用手动安装)
-          echo "Installing yq..."
-          sudo wget https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -O /usr/local/bin/yq
-          sudo chmod +x /usr/local/bin/yq
-          yq --version
-
-          # 2. 使用 yq 更新 values.yaml
-          echo "Updating Helm chart values..."
-          yq e '.image.tag = "'$IMAGE_TAG'"' -i kubernetes/mark-word-fastapi-chart/values.yaml
-
-          # 3. 配置 Git 用户信息
-          echo "Configuring Git..."
-          git config user.name "GitHub Actions"
-          git config user.email "actions@github.com"
-
-          # 4. 提交并推送变更
-          echo "Committing and pushing changes..."
-          git add kubernetes/mark-word-fastapi-chart/values.yaml
-          # 检查是否有文件变更，避免在没有变更时创建空的 commit
-          if ! git diff --staged --quiet; then
-            git commit -m "CI: Update image tag to ${IMAGE_TAG}"
-            git push
-          else
-            echo "No changes to commit."
-          fi
