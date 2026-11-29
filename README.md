@@ -78,6 +78,43 @@ docker run -d -p 8000:8000 --name wordmark-app wordmark-app
 
 ---
 
+## 版本信息（`/version`）
+
+服务提供 `GET /version` 端点，用于查询当前部署的版本号，常用于确认发布/滚动更新后实际运行的是哪个版本。
+
+### 请求与返回
+
+```bash
+curl http://127.0.0.1:8000/version
+```
+
+返回示例：
+
+```json
+{"version": "1.2.3"}
+```
+
+### 版本号来源：`APP_VERSION`
+
+版本号由环境变量 `APP_VERSION` 决定：
+
+- 设置了 `APP_VERSION`：返回其值（原样透传，不做格式校验）。
+- 未设置 `APP_VERSION`：缺省返回 `0.0.0`。
+
+本地启动时可以通过环境变量指定版本：
+
+```bash
+APP_VERSION=1.2.3 uvicorn main:app --host 0.0.0.0 --port 8000
+```
+
+使用 Docker 运行时通过 `-e` 传入：
+
+```bash
+docker run -d -p 8000:8000 -e APP_VERSION=1.2.3 --name wordmark-app wordmark-app
+```
+
+---
+
 ## 项目功能
 
 ### 首页
