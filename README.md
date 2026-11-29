@@ -209,6 +209,14 @@ curl -X POST -F "text=这是一个测试文本" http://127.0.0.1:8000/process
 
 ---
 
+## 常见问题
+
+- **为什么 pytest 找不到 venv？**：项目使用本地 `.venv` 虚拟环境，需先在项目根目录创建并安装依赖（`python3.12 -m venv .venv`，再 `pip install -r requirements.txt`，开发依赖含 `pytest`/`httpx`），然后通过 `.venv/bin/pytest -q` 运行；若报 `No module named pytest`，说明 dev 依赖没有装进该虚拟环境。
+- **`/version` 返回 404 怎么办？**：该端点定义在 `main.py`（`GET /version`），确认运行的是最新代码且启动命令指向 `main:app`（而非旧版入口）；容器部署需重新构建/拉取镜像后重启。
+- **上传超过大小限制怎么处理？**：应用本身未设置上传大小上限；若出现 `413 Request Entity Too Large`，通常是前置代理/网关（如 nginx 的 `client_max_body_size`）限制，调大对应配置即可。
+
+---
+
 ## 许可证
 
 本项目使用 [MIT 许可证](LICENSE)。详见 LICENSE 文件。
