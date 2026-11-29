@@ -1,2 +1,12 @@
-/.venv/
-/.idea/
+# Python bytecode / cache
+__pycache__/
+*.pyc
+
+# pytest
+.pytest_cache/
+
+# Virtual environment
+.venv/
+
+# IDE
+.idea/
