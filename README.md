@@ -115,6 +115,46 @@ docker run -d -p 8000:8000 -e APP_VERSION=1.2.3 --name wordmark-app wordmark-app
 
 ---
 
+## 健康检查与错误码
+
+### `GET /healthz`
+
+用于存活/就绪探针（liveness/readiness）。该端点不加载词性标注模型、不依赖外部服务，仅表示进程能够正常处理 HTTP 请求；探针请求不会出现在 OpenAPI 文档中。
+
+```bash
+curl http://127.0.0.1:8000/healthz
+```
+
+返回示例（HTTP 200）：
+
+```json
+{"status": "ok"}
+```
+
+### `POST /process` 的 400 返回
+
+`POST /process` 在以下情况返回 **400**，此时响应体是渲染后的 `error.html` 页面（不是 JSON），页面中会给出对应提示：
+
+| 情况 | 说明 | 页面提示 |
+| --- | --- | --- |
+| 上传的是空文件 | 文件内容为零字节 | `文件为空` |
+| 上传的文件不是 UTF-8 | 文件按严格 UTF-8 解码失败（不会静默丢弃坏字节） | `文件不是有效的 UTF-8 编码` |
+| 既没有文件也没有文本 | 请求中缺少 `file` 和 `text` | `未提供文件或文本` |
+
+复现空文件 400 的示例：
+
+```bash
+curl -i -X POST -F "file=@empty.txt" http://127.0.0.1:8000/process
+```
+
+正常请求（HTTP 200）示例：
+
+```bash
+curl -X POST -F "text=这是一个测试文本" http://127.0.0.1:8000/process
+```
+
+---
+
 ## 项目功能
 
 ### 首页
