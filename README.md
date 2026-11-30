@@ -220,3 +220,5 @@ curl -X POST -F "text=这是一个测试文本" http://127.0.0.1:8000/process
 ## 许可证
 
 本项目使用 [MIT 许可证](LICENSE)。详见 LICENSE 文件。
+
+欢迎提交 issue 与 PR。
